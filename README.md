@@ -101,17 +101,18 @@ dda.sql("Print Hello World through SQL")
 Refer this [page](https://github.com/SundareshSankaran/duckdb-assistant/tree/main/docs/DOCUMENTATION.md) for a list of all available methods and attributes.
 
 ## Generative AI usage
-Core functions (described in [Documentation](https://github.com/SundareshSankaran/duckdb-assistant/tree/main/docs/DOCUMENTATION.md)) use Large Language Models (LLM, starting with Gemini 3.6 Flash) from the Google Gemini family.  While you are free to modify the code to accommodate other LLMs, these are at present the only LLMs supported.  Read this important note regarding functions that make use of Generative AI.
+Core functions (described in [Documentation](https://github.com/SundareshSankaran/duckdb-assistant/tree/main/docs/DOCUMENTATION.md)) can use Google Gemini and OpenAI models. The default candidate list includes Gemini (`gemini-3.8-flash`) and OpenAI (`gpt-6-luna`) only when the corresponding API key is configured. If both keys are present, Gemini is tried first. Set `FALLBACK_MODELS` to explicitly choose and order candidates; models without their provider's API key are excluded.
 
 **IMPORTANT**: All outputs returned from Generative AI tools such as LLMs should be carefully reviewed prior to actual use.  Quality of Generative AI outputs are determined by the Large Language Model in use and may be incorrect. Always review the same.
 
-Add the following environmental variable to a .env file supplying variables to your environment. Get your Gemini API key from [Google AI Studio](https://aistudio.google.com/welcome).
+Add the API keys for the providers you want to use to a `.env` file. Get a Gemini API key from [Google AI Studio](https://aistudio.google.com/welcome), and an OpenAI API key from your OpenAI account.
 
 ```
 GEMINI_API_KEY = <your_key>
+OPENAI_API_KEY = <your_key>
 ```
 
-An example env file ([sample.env](https://github.com/SundareshSankaran/duckdb-assistant/blob/main/sample.env)) is provided for this purpose.  Rename this to `.env` and use.
+An example env file ([sample.env](https://github.com/SundareshSankaran/duckdb-assistant/blob/main/sample.env)) is provided for this purpose. Rename this to `.env` and use. `FALLBACK_MODELS` accepts a comma-separated model list, such as `gemini-3.7-flash,gpt-6-luna`.
 
 ## Retrieval Augmented Generation (RAG)
 This package uses Retrieval Augmented Generation (RAG) based on DuckDB documentation to provide context that can assist the LLM in generating SQL.  This is controlled through a `use_rag` parameter in the `generate` method which can be turned off if desired. RAG tends to be useful when dealing with complex SQL generation.
@@ -122,6 +123,8 @@ To facilitate RAG, a `search` method and a `sync_docs` method are also provided 
 This repository contains a `tasks.json` meant for use in Visual Studio Code which helps clean up temporary files and stands up a virtual environment for quick development and exploration.  Remove this file if you do not want to have Visual Studio Code run the tasks in `tasks.json`.
 
 ## Change Log
+* Version: 0.8.0 (10DEC2026)
+  - LLM Router expanded to include OpenAI
 * Version: 0.7.1 (09OCT2026)
   - Maintain supported LLMs
 * Version: 0.7.0 (15SEP2026)

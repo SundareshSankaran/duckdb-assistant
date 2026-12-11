@@ -28,11 +28,23 @@ class DuckDBAssistant:
         self.system_prompt = system_prompt if system_prompt else self.system_prompt
         self.dd = dd if dd != None else duckdb.connect()
         self.conversation_counter = 0
+        from dotenv import load_dotenv
+        from .llm_api import filter_available_models
+
+        load_dotenv()
         if os.getenv("FALLBACK_MODELS"):
-            self.model_list = os.environ["FALLBACK_MODELS"].split(",")
-            print(self.model_list)
+            candidate_models = [
+                model.strip().strip("\"'")
+                for model in os.environ["FALLBACK_MODELS"].split(",")
+                if model.strip().strip("\"'")
+            ]
         else:
-            self.set_model_list(model_list = ["gemini-3.8-flash"])
+            candidate_models = ["gemini-3.8-flash", "gpt-6-luna"]
+        self.model_list = filter_available_models(
+            candidate_models,
+            os.getenv("GEMINI_API_KEY"),
+            os.getenv("OPENAI_API_KEY"),
+        )
 
         self.dd.execute(initial_sql) if initial_sql else None
 
@@ -64,8 +76,8 @@ class DuckDBAssistant:
         setattr(self, key, value)
    
     def generate(self, prompt:str, explain_results: bool = False, use_rag: bool = True, sql_file_path: str = None, display_results:bool = False, conversation_path: str = None ) -> dict:
-        """This function generates a DuckDB SQL query based on a given prompt using Gemini API. Provide the prompt as an argument."""
-        from .gemini_api import generate_duckdb_query
+        """Generate a DuckDB SQL query from a prompt using an available LLM provider."""
+        from .llm_api import generate_duckdb_query
         from .helpers import soft_warning, check_collection_exists, save_conversation
         from IPython.display import display, Markdown
         if explain_results == True:
@@ -106,7 +118,7 @@ class DuckDBAssistant:
             return f"Error occurred: {e}"
 
     def execute(self, prompt:str=None, sql_file_path:str = None) -> DuckDBPyConnection:
-        """This function executes a DuckDB SQL query based on a given prompt using Gemini API. Provide the prompt as an argument."""
+        """Execute a DuckDB SQL query from a prompt using an available LLM provider."""
         if prompt == None or prompt == "":
             if sql_file_path:
                 with open(sql_file_path,"r",encoding="utf-8") as f:
@@ -140,7 +152,7 @@ class DuckDBAssistant:
                     return f"Error occurred: {e}"
 
     def sql(self, prompt:str = None, sql_file_path:str = None) -> DuckDBPyRelation:
-        """This function lazily executes a DuckDB SQL query based on a given prompt using Gemini API. Provide the prompt as an argument."""
+        """Lazily execute a DuckDB SQL query from a prompt using an available LLM provider."""
         if prompt == None or prompt == "":
             if sql_file_path:
                 with open(sql_file_path,"r",encoding="utf-8") as f:
